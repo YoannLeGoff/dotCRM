@@ -1,4 +1,7 @@
 Options -Indexes
+# Pages d'erreur simples : sans elles, l'hébergeur (cPanel) cherche /403.shtml, absent, et la requête retombe sur index.php
+ErrorDocument 403 "Accès interdit."
+ErrorDocument 404 "Page introuvable."
 
 # Fichiers sensibles : jamais servis directement
 <FilesMatch "^(config\.php|.*\.md|\.git.*)$">
@@ -14,6 +17,8 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteRule ^api/(.*)$ api.php/$1 [L,QSA]
 # Code et données : accès direct interdit (inclus par index.php uniquement)
 RewriteRule ^(src|views|data|tools|\.git)(/|$) - [F,L]
+# Le reste va à index.php (sauf les pages d'erreur internes)
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [L]
