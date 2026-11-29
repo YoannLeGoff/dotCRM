@@ -10,6 +10,8 @@ final class Users
 {
     public const ROLES = ['admin' => 'Administrateur', 'user' => 'Utilisateur'];
     public const MIN_PASSWORD_LENGTH = 10;
+    /** Rendu de l'interface choisi par l'utilisateur (auto = suit le réglage du système). */
+    public const THEMES = ['auto' => 'Automatique', 'light' => 'Clair', 'dark' => 'Sombre'];
 
     public static function all(): array
     {
@@ -63,7 +65,7 @@ final class Users
         return $user;
     }
 
-    /** Modifie un compte. Clés acceptées : email, name, role, active, password, quota_per_hour, quota_per_day, last_login_at. */
+    /** Modifie un compte. Clés acceptées : email, name, role, active, password, theme, quota_per_hour, quota_per_day, last_login_at. */
     public static function update(string $id, array $changes): array
     {
         $updated = $before = null;
@@ -96,6 +98,12 @@ final class Users
             }
             if (array_key_exists('active', $changes)) {
                 $user['active'] = (bool) $changes['active'];
+            }
+            if (array_key_exists('theme', $changes)) {
+                if (!isset(self::THEMES[(string) $changes['theme']])) {
+                    throw new CrmError('validation_error', 'Affichage inconnu.', 422);
+                }
+                $user['theme'] = (string) $changes['theme'];
             }
             if (array_key_exists('password', $changes)) {
                 self::assertPassword((string) $changes['password']);

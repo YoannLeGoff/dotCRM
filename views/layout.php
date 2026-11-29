@@ -21,7 +21,8 @@ function render(string $title, callable $body, string $active = ''): void
 {
     ?>
 <!doctype html>
-<html lang="fr">
+<?php $theme = Auth::user()['theme'] ?? 'auto'; ?>
+<html lang="fr"<?= in_array($theme, ['light', 'dark'], true) ? ' data-theme="' . $theme . '"' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,6 +48,16 @@ function render(string $title, callable $body, string $active = ''): void
         <a href="?page=me">Mon compte</a>
         <a href="?page=me#password">Changer mon mot de passe</a>
         <a href="?page=me#api-keys">Mes clés API</a>
+        <?php if (!Auth::is_impersonating()): ?>
+        <form method="post" action="index.php?page=me" class="user-menu-theme">
+            <input type="hidden" name="csrf" value="<?= h(Auth::csrf()) ?>"><input type="hidden" name="action" value="theme">
+            <input type="hidden" name="return" value="<?= h('?' . http_build_query($_GET)) ?>">
+            <span class="muted">Affichage</span>
+            <span class="segmented">
+                <?php foreach (Users::THEMES as $value => $label): ?><label title="<?= h($label) ?>"><input type="radio" name="theme" value="<?= $value ?>" <?= $theme === $value ? 'checked' : '' ?> onchange="this.form.requestSubmit()"><span><?= $value === 'auto' ? 'Auto' : h($label) ?></span></label><?php endforeach ?>
+            </span>
+        </form>
+        <?php endif ?>
         <form method="post" action="index.php?page=logout">
             <input type="hidden" name="csrf" value="<?= h(Auth::csrf()) ?>">
             <button class="link-button" type="submit">Se déconnecter</button>

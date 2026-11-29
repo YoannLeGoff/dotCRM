@@ -293,7 +293,7 @@ const AUDIT_FIELD_LABELS = [
     'email' => 'Email', 'first_name' => 'Prénom', 'last_name' => 'Nom', 'phone' => 'Téléphone', 'account_id' => 'Compte',
     'tags' => 'Tags', 'list_ids' => 'Listes', 'name' => 'Nom', 'website' => 'Site web', 'city' => 'Ville',
     'description' => 'Description', 'text' => 'Texte', 'color' => 'Couleur', 'role' => 'Rôle', 'active' => 'Actif',
-    'quota_per_hour' => 'Quota / heure', 'quota_per_day' => 'Quota / jour', 'password_hash' => 'Mot de passe',
+    'theme' => 'Affichage', 'quota_per_hour' => 'Quota / heure', 'quota_per_day' => 'Quota / jour', 'password_hash' => 'Mot de passe',
     'scope' => 'Droits', 'user_id' => 'Utilisateur', 'api_quota_per_hour' => 'Quota par défaut / heure',
     'api_quota_per_day' => 'Quota par défaut / jour', 'revoked_at' => 'Révoquée le',
     'shared' => 'Partagée', 'columns' => 'Colonnes', 'criteria' => 'Critères', 'owner_id' => 'Auteur',
@@ -747,6 +747,10 @@ if ($isPost) {
                     throw new CrmError('forbidden', 'En impersonation, le profil, le mot de passe et les clés API de l\'utilisateur ne peuvent pas être modifiés.');
                 }
                 switch (post('action')) {
+                    case 'theme':
+                        Users::update($me['id'], ['theme' => post('theme')]);
+                        flash('success', 'Affichage : ' . mb_strtolower(Users::THEMES[post('theme')]) . '.');
+                        break;
                     case 'profile':
                         Users::update($me['id'], ['name' => post('name'), 'email' => post('email')]);
                         flash('success', 'Profil enregistré.');
@@ -773,7 +777,9 @@ if ($isPost) {
                         break;
                 }
             });
-            redirect('?page=me');
+            // Changement d'affichage depuis le menu de la pastille : on reste sur la page en cours
+            $from = (string) ($_POST['return'] ?? '');
+            redirect(post('action') === 'theme' && str_starts_with($from, '?') ? $from : '?page=me');
 
         case 'users':
             Auth::require_admin();
@@ -1410,6 +1416,19 @@ if ($page === 'me') {
                 <button class="button secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('new-key').textContent);this.textContent='Copiée ✓'">Copier</button>
             </section>
         <?php endif ?>
+
+        <section class="panel first" id="display">
+            <h2>Affichage</h2>
+            <form method="post" class="theme-choice">
+                <input type="hidden" name="csrf" value="<?= h(Auth::csrf()) ?>"><input type="hidden" name="action" value="theme">
+                <fieldset class="segmented">
+                    <legend class="sr-only">Rendu de l'interface</legend>
+                    <?php foreach (Users::THEMES as $theme => $label): ?><label><input type="radio" name="theme" value="<?= $theme ?>" <?= ($me['theme'] ?? 'auto') === $theme ? 'checked' : '' ?> onchange="this.form.requestSubmit()"><span><?= h($label) ?></span></label><?php endforeach ?>
+                </fieldset>
+                <noscript><button class="button secondary" type="submit">Appliquer</button></noscript>
+            </form>
+            <p class="muted">« Automatique » suit le réglage clair ou sombre de votre ordinateur ou de votre téléphone.</p>
+        </section>
 
         <section class="panel" id="api-keys">
             <h2>Mes clés API</h2>

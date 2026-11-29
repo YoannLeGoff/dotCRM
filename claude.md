@@ -18,6 +18,7 @@ Voir NOTES-PROJET.md pour les décisions et le modèle de données.
 - Style léger inspiré de faltazi.com et ekovore.com. Maquette de référence (écrans, logo, palette) : https://claude.ai/artifact/ShkmjJ5ghGXBsZuem58ZoH
 - Tout le style est dans `assets/app.css`, avec les variables de `:root` (pas de couleurs en dur ailleurs).
 - Fond blanc, texte gris, filets fins `#ececec` à la place des cartes et des ombres.
+- Thème clair / sombre : choix par utilisateur (`theme` : auto / light / dark dans users.json, Mon compte › Affichage et menu de la pastille) -> `data-theme` sur `<html>` ; « auto » suit `prefers-color-scheme`. Le bloc « Thème sombre » en fin d'`app.css` redéfinit les mêmes variables : toute nouvelle couleur passe par une variable définie dans les deux thèmes (contraste du texte ≥ 4,5:1 dans les deux).
 - Logo : SVG sur mesure, `logo_svg()` dans `src/helpers.php` (lettres en `currentColor`, bille rose dans la fente du C). Ne pas le remplacer par du texte.
 - Menu : l'élément actif est souligné d'un trait rose de 2 px collé au bas de l'élément.
 - Titres fins (graisse 300). Libellés, en-têtes de tableau et boutons en capitales condensées.
