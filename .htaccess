@@ -1,0 +1,20 @@
+Options -Indexes
+
+# Fichiers sensibles : jamais servis directement
+<FilesMatch "^(config\.php|.*\.md|\.git.*)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Transmet l'en-tête Authorization à PHP (souvent supprimé en CGI/FPM sur les mutualisés)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+# Adresse lisible de l'API : /api/v1/... -> api.php/v1/...
+RewriteRule ^api/(.*)$ api.php/$1 [L,QSA]
+# Code et données : accès direct interdit (inclus par index.php uniquement)
+RewriteRule ^(src|views|data|tools|\.git)(/|$) - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+</IfModule>

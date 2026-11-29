@@ -1,0 +1,7 @@
+config.php
+data/*
+!data/.htaccess
+.DS_Store
+.vscode/
+.deploy.env
+.deploy-state
