@@ -529,7 +529,7 @@ if ($page === 'login') {
         redirect('?page=contacts');
     }
     ?>
-    <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion - dotCRM</title><link rel="stylesheet" href="assets/app.css"></head>
+    <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion - dotCRM</title><link rel="stylesheet" href="<?= asset_url('assets/app.css') ?>"></head>
     <body class="auth-page"><main class="auth-card"><div class="brand"><?= logo_svg() ?></div><h1>Connexion</h1>
     <?php $success = flash('success'); if ($success): ?><div class="alert alert-success"><?= h($success) ?></div><?php endif ?>
     <?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif ?>

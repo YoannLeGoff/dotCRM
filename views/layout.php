@@ -27,7 +27,7 @@ function render(string $title, callable $body, string $active = ''): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?> - dotCRM</title>
-    <link rel="stylesheet" href="assets/app.css">
+    <link rel="stylesheet" href="<?= asset_url('assets/app.css') ?>">
 </head>
 <body>
 <aside class="sidebar">

@@ -105,3 +105,10 @@ function upload_svg(): string
 {
     return '<svg class="icon" viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 10V1.5M3.5 5 7 1.5 10.5 5M1.5 9.5v3h11v-3"/></svg>';
 }
+
+/** Adresse d'un fichier statique avec sa date de modification (?v=…) : le navigateur recharge le fichier après chaque publication. */
+function asset_url(string $path): string
+{
+    $file = CRM_ROOT . '/' . ltrim($path, '/');
+    return h($path . (is_file($file) ? '?v=' . filemtime($file) : ''));
+}
